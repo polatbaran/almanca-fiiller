@@ -28,11 +28,11 @@ header p{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:
 .on{min-height:116px;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;border-bottom:2px solid #e0322b}
 h1{margin:0;font-size:32px;line-height:1.1;font-weight:700;overflow-wrap:break-word;text-wrap:balance}
 #diger{margin:6px 0 0;color:#50505a}
-#ipucuYazi{margin:6px 0 0;color:#1c49c2;font-weight:700;font-size:19px}
-.satir{display:grid;grid-template-columns:92px 1fr 30px;align-items:center;padding:0 14px 0 18px;border-bottom:1px solid #a9c4ea}
+.satir{position:relative;display:grid;grid-template-columns:92px 1fr 30px;align-items:center;padding:0 14px 0 18px;border-bottom:1px solid #a9c4ea}
 .satir:last-child{border:0}
 label{font-size:15px;color:#50505a}
-input{width:100%;height:52px;border:0;background:none;color:#15151a;font-family:inherit;font-size:20px;font-weight:600;outline:0;padding:0;border-radius:0}
+.satir :is(label,input,b){padding:0 0 16px}
+input{width:100%;height:62px;border:0;background:none;color:#15151a;font-family:inherit;font-size:20px;font-weight:600;outline:0;border-radius:0}
 input::placeholder{color:#8a8a94;font-weight:400}
 .satir:focus-within{box-shadow:inset 5px 0 #1c49c2}
 .satir b{font-size:22px;text-align:center}
@@ -40,17 +40,22 @@ input::placeholder{color:#8a8a94;font-weight:400}
 .satir.yanlis{background:#e0322b;animation:salla .3s}
 .satir.yanlis :is(b,label,input){color:#fff}
 .satir.yanlis input::placeholder{color:#ffd9d6}
-.cevap{grid-column:2/4;margin:0;padding:0 0 9px;font-weight:700;font-size:19px}
+/* İpucunun yeri hep ayrılı: açılınca tuşlar kaymaz */
+.ip{position:absolute;left:110px;right:14px;top:35px;margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1c49c2;font-weight:700}
+.yanlis .ip{color:#fff}
+.cevap{grid-column:2/4;margin:-12px 0 0;padding:0 0 9px;font-weight:700;font-size:19px}
 @keyframes salla{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .harf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .harf button{background:#fff;font-size:20px;min-height:44px}
 #mesaj{margin:0;min-height:24px;text-align:center;font-weight:600}
 .ana{background:#15151a;color:#fff;min-height:54px;font-size:18px;width:100%}
-.alt{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
+.alt{display:grid;grid-template-columns:1fr auto;gap:8px}
+.ipuclari{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}
+.ipuclari button{background:#fff;font-size:15px;padding:0 4px}
 .alt button{background:#ffe666}
 #bitti{margin:auto 0;text-align:center}
 #bitti p{margin:12px 0 24px}
-@media(max-height:560px){.on{min-height:84px;padding-block:8px}h1{font-size:26px}input{height:44px}main{gap:7px}}
+@media(max-height:560px){.on{min-height:84px;padding-block:8px}h1{font-size:26px}input{height:60px}main{gap:7px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -63,14 +68,18 @@ input::placeholder{color:#8a8a94;font-weight:400}
   </header>
   <form id="oyun" autocomplete="off" style="display:contents">
     <div class="kart">
-      <div class="on"><h1 id="anlam"></h1><p id="diger"></p><p id="ipucuYazi" role="status" hidden></p></div>
+      <div class="on"><h1 id="anlam"></h1><p id="diger"></p></div>
       <div id="satirlar"></div>
     </div>
     <div class="harf" id="harfler"></div>
     <p id="mesaj" role="status"></p>
     <button class="ana" id="ana" type="submit">Kontrol et</button>
+    <div class="ipuclari" id="ipuclari">
+      <button type="button" id="ipucuIlk">İpucu Mastar</button>
+      <button type="button">İpucu 2. hal</button>
+      <button type="button">İpucu 3. hal</button>
+    </div>
     <div class="alt" id="alt">
-      <button type="button" id="ipucu">İpucu</button>
       <button type="button" id="goster">Doğrusunu göster</button>
       <button type="button" id="gec">Geç</button>
     </div>
@@ -81,16 +90,18 @@ input::placeholder{color:#8a8a94;font-weight:400}
     <button class="ana" id="yeniden" type="button">Desteyi yeniden karıştır</button>
   </section>
 </main>
-<script src="fiiller.js?v=2"></script>
+<script src="fiiller.js?v=3"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const ES = new Map(ESANLAM.trim().split('\n').map(s => s.split('|')));
+// Kart kimliği yazım değişince aynı kalır, yoksa telefonlardaki ilerleme bozulur
+const kimlik = s => s.replace(/ß/g, 'ss').replace('stechen|', 'stichen|').replace('schwingen|hat', 'schwingen|ist');
 const LISTE = FIILLER.trim().split('\n').map(s => {
   const [inf, prat, perf, anlam] = s.split('|');
   // Parantez içindeki virgüllerde bölme
   const anlamlar = anlam.split(/,\s*(?![^(]*\))/);
-  return {id: inf + '|' + perf.split('/')[0], bicim: [[inf], prat.split('/'), perf.split('/')], anlamlar,
+  return {id: kimlik(inf.split('/')[0] + '|' + perf.split('/')[0]), bicim: [inf.split('/'), prat.split('/'), perf.split('/')], anlamlar,
           ana: anlamlar[0].replace(/\(.*?\)/g, '').trim()};
 });
 // Her fiilin iki kartı var: 'tr' Türkçesini gösterip mastarı, 'de' mastarı gösterip Türkçesini sorar
@@ -99,7 +110,7 @@ const BUL = new Map(KARTLAR.map(k => [k.id, k]));
 const ALAN = [['ilk', 'Mastar', 'Infinitiv'], ['ikinci', '2. hal', 'Präteritum'], ['ucuncu', '3. hal', 'hat / ist …']];
 
 $('satirlar').innerHTML = ALAN.map(([id, ad, yer], i) =>
-  `<div class="satir"><label for="${id}">${ad}</label><input id="${id}" lang="de" placeholder="${yer}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="${i < 2 ? 'next' : 'done'}"><b aria-hidden="true"></b><p class="cevap" hidden></p></div>`).join('');
+  `<div class="satir"><label for="${id}">${ad}</label><input id="${id}" lang="de" placeholder="${yer}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="${i < 2 ? 'next' : 'done'}"><b aria-hidden="true"></b><p class="ip" role="status" hidden></p><p class="cevap" hidden></p></div>`).join('');
 $('harfler').innerHTML = [...'äöüß'].map(h => `<button type="button" aria-label="${h} harfini ekle">${h}</button>`).join('');
 const satir = [...document.querySelectorAll('.satir')], kutu = ALAN.map(a => $(a[0]));
 
@@ -115,15 +126,15 @@ const turkceler = f => new Set([...f.anlamlar, ...(ES.get(f.bicim[0][0]) || '').
 const turkceUyar = (yazi, f) => { const t = turkceler(f); return [yazi, ...yazi.split(/[,;\/]/)].some(p => t.has(katla(p))); };
 
 const ANAHTAR = 'almanca-fiiller-2', ESKI = 'almanca-fiiller-1';
-let ipucuHarf = 0, deste = [], hataVar = false, bitti = false, son = kutu[0];
+let ipucuHarf = [0, 0, 0], deste = [], hataVar = false, bitti = false, son = kutu[0];
 const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(deste)); } catch {} };
 function yukle() {
   try {
     const d = JSON.parse(localStorage.getItem(ANAHTAR));
-    if (Array.isArray(d)) { deste = d.filter(id => BUL.has(id)); return; }
+    if (Array.isArray(d)) { deste = d.map(kimlik).filter(id => BUL.has(id)); return; }
     // İlk sürümdeki ilerleme: bilinen Türkçe kartlar yeniden sorulmaz
     const e = JSON.parse(localStorage.getItem(ESKI));
-    if (Array.isArray(e)) { karistir(KARTLAR.filter(k => k.yon === 'de' || e.includes(k.f.id))); return; }
+    if (Array.isArray(e)) { karistir(KARTLAR.filter(k => k.yon === 'de' || e.map(kimlik).includes(k.f.id))); return; }
   } catch {}
   karistir();
 }
@@ -139,6 +150,7 @@ const kart = () => BUL.get(deste[0]);
 // Bilinmeyen kart destede birkaç kart sonraya konur
 const sonraya = n => { const id = deste.shift(); deste.splice(n, 0, id); kaydet(); };
 
+const ipucuGizle = () => satir.forEach(x => x.querySelector('.ip').hidden = true);
 function temizle(i) { satir[i].classList.remove('dogru', 'yanlis'); satir[i].querySelector('b').textContent = ''; kutu[i].removeAttribute('aria-invalid'); }
 function ciz(odak) {
   const bilinen = KARTLAR.length - deste.length;
@@ -148,8 +160,9 @@ function ciz(odak) {
   $('bitti').hidden = !!deste.length;
   if (!deste.length) return;
   hataVar = bitti = false;
-  ipucuHarf = 0; $('ipucuYazi').hidden = true;
+  ipucuHarf = [0, 0, 0]; ipucuGizle();
   const {f, yon} = kart(), de = yon === 'de', mastar = f.bicim[0][0];
+  $('ipucuIlk').textContent = yon === 'de' ? 'İpucu Türkçe' : 'İpucu Mastar';
   $('anlam').textContent = de ? mastar : f.anlamlar[0];
   $('anlam').lang = de ? 'de' : 'tr';
   // ziehen iki ayrı fiil gibi: hangisinin sorulduğu yazılır
@@ -161,23 +174,23 @@ function ciz(odak) {
   kutu.forEach((k, i) => { k.value = ''; k.readOnly = false; temizle(i); satir[i].querySelector('.cevap').hidden = true; });
   $('mesaj').textContent = '';
   $('ana').textContent = 'Kontrol et';
-  $('alt').hidden = $('harfler').hidden = false;
+  $('alt').hidden = $('ipuclari').hidden = $('harfler').hidden = false;
   if (odak) kutu[0].focus();
 }
 function kapat(mesaj) {
   bitti = true;
-  $('ipucuYazi').hidden = true;
+  ipucuGizle();
   kutu.forEach(k => k.readOnly = true);
   $('mesaj').textContent = mesaj;
   $('ana').textContent = 'Sonraki kart';
-  $('alt').hidden = $('harfler').hidden = true;
+  $('alt').hidden = $('ipuclari').hidden = $('harfler').hidden = true;
 }
 function kontrol() {
   const yazi = kutu.map(k => sade(k.value));
   if (!yazi.some(Boolean)) { kutu[0].focus(); $('mesaj').textContent = 'Önce cevabını yaz.'; return; }
   const {f, yon} = kart(), de = yon === 'de';
   // Aynı anlama gelen fiiller de kabul edilir, ama üç hal aynı fiile ait olmalı
-  const adaylar = de ? [f] : [f, ...LISTE.filter(x => x !== f && x.ana === f.ana && x.ana !== 'olmak')];
+  const adaylar = de ? [f] : [f, ...LISTE.filter(x => x !== f && x.ana === f.ana)];
   let sonuc, enIyi = -1;
   for (const a of adaylar) {
     const r = a.bicim.map((b, i) => de && !i ? turkceUyar(kutu[0].value, f) : uyar(yazi[i], b));
@@ -215,20 +228,24 @@ kutu.forEach((k, i) => {
     if (e.key === 'Enter' && !e.isComposing && !bitti && i < 2) { e.preventDefault(); kutu[i + 1].focus(); }
   });
 });
-for (const t of ['pointerdown', 'mousedown']) for (const id of ['harfler', 'ipucu']) $(id).addEventListener(t, e => e.preventDefault()); // klavye kapanmasın
+for (const t of ['pointerdown', 'mousedown']) for (const id of ['harfler', 'ipuclari']) $(id).addEventListener(t, e => e.preventDefault()); // klavye kapanmasın
 $('harfler').addEventListener('click', e => {
   const h = e.target.closest('button'); if (!h) return;
   son.focus();
   son.setRangeText(h.textContent, son.selectionStart, son.selectionEnd, 'end');
   son.dispatchEvent(new Event('input'));
 });
-// Her basışta bir harf daha açılır, en fazla kelimenin yarısı; yazarken kaybolmaz
-$('ipucu').onclick = () => {
-  const {f, yon} = kart(), kelime = yon === 'de' ? f.ana : f.bicim[0][0], sinir = Math.ceil(kelime.length / 2);
-  if (ipucuHarf >= sinir) { $('mesaj').textContent = 'Bu kart için ipucu bu kadar.'; return; }
-  ipucuHarf++;
-  $('ipucuYazi').textContent = `İpucu: ${kelime.slice(0, ipucuHarf)}…`;
-  $('ipucuYazi').hidden = false;
+// Her satırın kendi ipucu var; her basışta bir harf daha açılır, son harfe kadar gider
+$('ipuclari').onclick = e => {
+  const i = [...$('ipuclari').children].indexOf(e.target.closest('button'));
+  if (i < 0) return;
+  const {f, yon} = kart(), cevap = yon === 'de' && !i ? f.ana : f.bicim[i][0];
+  if (ipucuHarf[i] >= cevap.length) return;
+  if (cevap[++ipucuHarf[i] - 1] === ' ') ipucuHarf[i]++; // boşluk ayrı basış istemesin
+  const tamam = ipucuHarf[i] >= cevap.length, p = satir[i].querySelector('.ip');
+  if (tamam) hataVar = true; // cevabın tamamı açıldıysa kart sonra yine sorulur
+  p.textContent = cevap.slice(0, ipucuHarf[i]) + (tamam ? '' : '…');
+  p.hidden = false;
 };
 $('goster').onclick = () => {
   hataVar = true;

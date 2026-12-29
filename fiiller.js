@@ -1,352 +1,337 @@
-// Her satır: mastar | 2. hal | 3. hal | Türkçe anlamlar (ilki kartta büyük yazılır)
+// Kaynak belgedeki yazım ve anlamlar. Her satır: mastar | 2. hal | 3. hal | Türkçe anlamlar (ilki kartta büyük yazılır)
 // "/" kabul edilen diğer doğru biçimleri ayırır; ekranda ilk biçim gösterilir.
 const FIILLER = `
 anfangen|fing an|hat angefangen|başlamak
-anrufen|rief an|hat angerufen|telefon etmek, aramak
-anziehen|zog an|hat angezogen|giymek, giydirmek
-backen|backte/buk|hat gebacken|fırında pişirmek
+anrufen|rief an|hat angerufen|aramak, telefon etmek
+anziehen|zog an|hat angezogen|giyinmek
+backen|backte/buk|hat gebacken|kızartmak, fırında pişirmek
 befehlen|befahl|hat befohlen|emretmek, buyurmak
 beginnen|begann|hat begonnen|başlamak
-beißen|biss|hat gebissen|ısırmak, dişlemek
+beißen|biß/biss|hat gebissen|ısırmak, dişlemek, sokmak
 bekommen|bekam|hat bekommen|almak, elde etmek, edinmek
-bergen|barg|hat geborgen|kurtarmak, çıkarmak
-betrügen|betrog|hat betrogen|dolandırmak, aldatmak, hile yapmak
-bewegen|bewog|hat bewogen|sevk etmek, ikna etmek (bir şey yapmaya)
-biegen|bog|hat gebogen/ist gebogen|bükmek, eğmek, (köşeyi) dönmek
-bieten|bot|hat geboten|sunmak, teklif etmek
-binden|band|hat gebunden|bağlamak, ciltlemek
-bitten|bat|hat gebeten|rica etmek
-blasen|blies|hat geblasen|üflemek, üfleyerek çalmak
+bergen|barg|hat geborgen|çıkarmak, kurtarmak
+betrügen|betrog|hat betrogen|aldatmak, dolandırmak, hile yapmak
+bewegen|bewog|hat bewogen|hareket etmek, kıpırdamak, hareket ettirmek
+biegen|bog|hat gebogen/ist gebogen|eğmek, bükmek
+bieten|bot|hat geboten|tedarik etme, müsaade etme, sunma
+binden|band|hat gebunden|bağlamak, sarmak, ciltlemek
+bitten|bat|hat gebeten|dava açmak, rica etmek, sormak
+blasen|blies|hat geblasen|üflemek, esmek, üfleyerek çalmak
 braten|briet|hat gebraten|kızartmak
-brechen|brach|hat gebrochen/ist gebrochen|kırmak, kırılmak
-brennen|brannte|hat gebrannt|yanmak
+brechen|brach|hat gebrochen/ist gebrochen|yarmak, güvenliği kırmak, kesmek, kırmak
+brennen|brannte|hat gebrannt|yanmak, yakmak, tutuşmak
 bringen|brachte|hat gebracht|getirmek
 denken|dachte|hat gedacht|düşünmek
 dreschen|drosch|hat gedroschen|harman dövmek
-dürfen|durfte|hat gedurft|izinli olmak, -ebilmek (izin)
+dürfen|durfte|hat gedurft|bir şey yapmaya izinli olmak
 einladen|lud ein|hat eingeladen|davet etmek, çağırmak
-empfangen|empfing|hat empfangen|karşılamak, teslim almak, kabul etmek
+empfangen|empfing|hat empfangen|almak, karşılamak, teslim almak
 empfehlen|empfahl|hat empfohlen|tavsiye etmek, salık vermek
 empfinden|empfand|hat empfunden|hissetmek, duymak
-erlesen|erlas|hat erlesen|özenle seçmek
-erklimmen|erklomm|hat erklommen|tırmanmak, zirveye ulaşmak
+erlesen|erlas|hat erlesen|nefis, seçkin, enfes
+erklimmen|erklomm|hat erklommen|tırmanmak, çıkmak, tepeye ulaşmak
 essen|aß|hat gegessen|yemek yemek
-fangen|fing|hat gefangen|yakalamak, kapmak
-fechten|focht|hat gefochten|eskrim yapmak
+fangen|fing|hat gefangen|kapmak, yakalamak
+fechten|focht|hat gefochten|eskrim yapmak, kılıçla kesmek
 fernsehen|sah fern|hat ferngesehen|televizyon seyretmek
 finden|fand|hat gefunden|bulmak
-flechten|flocht|hat geflochten|örmek (saç, sepet)
-fressen|fraß|hat gefressen|(hayvan) yemek, silip süpürmek
-frieren|fror|hat gefroren/ist gefroren|üşümek, donmak
-gären|gor/gärte|hat gegoren/ist gegoren/hat gegärt/ist gegärt|mayalanmak, ekşimek
+flechten|flocht|hat geflochten|örmek, örgü örmek
+fressen|fraß|hat gefressen|yutmak, yemek yemek, silip süpürmek
+frieren|fror|hat gefroren/ist gefroren|üşümek, donmak, dondurmak
+gären|gor/gärte|hat gegoren/ist gegoren/hat gegärt/ist gegärt|mayalanmak, heyecanlanmak, ekşitmek
 gebären|gebar|hat geboren|doğurmak
-geben|gab|hat gegeben|vermek
-gefallen|gefiel|hat gefallen|hoşuna gitmek, beğenmek
+geben|gab|hat gegeben|vermek, bahşetmek
+gefallen|gefiel|hat gefallen|hoşuna gitmek, hoşlanmak, beğenmek
 gelten|galt|hat gegolten|geçerli olmak, sayılmak
-genießen|genoss|hat genossen|tadını çıkarmak, zevk almak
+genießen|genoß/genoss|hat genossen|keyfini/tadını çıkarmak, zevk duymak
 gewinnen|gewann|hat gewonnen|kazanmak
-gießen|goss|hat gegossen|dökmek, (çiçek) sulamak
-gleichen|glich|hat geglichen|benzemek, andırmak
-glimmen|glomm/glimmte|hat geglommen/hat geglimmt|için için yanmak, alevsiz yanmak
-graben|grub|hat gegraben|kazmak, eşmek
-greifen|griff|hat gegriffen|kavramak, tutmak, yakalamak
+gießen|goß/goss|hat gegossen|sulamak, dökülmek, akmak, akıtmak
+gleichen|glich|hat geglichen|andırmak, benzemek
+glimmen|glomm/glimmte|hat geglommen/hat geglimmt|alevsiz yanmak, için için yanmak
+graben|grub|hat gegraben|eşmek, kazmak
+greifen|griff|hat gegriffen|yakalamak, ele geçirmek, tutmak, kavramak
 haben|hatte|hat gehabt|sahip olmak
 halten|hielt|hat gehalten|tutmak, durmak
-hängen|hing|hat gehangen/ist gehangen|asılı olmak
-heben|hob|hat gehoben|kaldırmak, yükseltmek
-heißen|hieß|hat geheißen|adı olmak, demek
+hängen|hing|hat gehangen/ist gehangen|asmak
+heben|hob|hat gehoben|yukarı kaldırmak, yükseltmek
+heißen|hieß|hat geheißen|isim vermek, demek
 helfen|half|hat geholfen|yardım etmek
 kennen|kannte|hat gekannt|tanımak, bilmek
-klingen|klang|hat geklungen|çınlamak, kulağa ... gelmek
-kneifen|kniff|hat gekniffen|çimdiklemek, çimdik atmak
-können|konnte|hat gekonnt|yapabilmek, -ebilmek (yetenek)
-laden|lud|hat geladen|yüklemek, şarj etmek
-wissen|wusste|hat gewusst|bilmek
+klingen|klang|hat geklungen|(zil) çalmak, çınlatmak, çalmak
+kneifen|kniff|hat gekniffen|çimdik atmak, çimdiklemek
+können|konnte|hat gekonnt|yapabilmek, edebilmek, bilmek, başarmak
+laden|lud|hat geladen|yüklemek, şarj etmek, doldurmak
+wissen|wußte/wusste|hat gewußt/hat gewusst|bilmek
 wollen|wollte|hat gewollt|istemek
 zeihen|zieh|hat geziehen|suçlamak
-ziehen|zog|hat gezogen|çekmek
+ziehen|zog|hat gezogen|çekmek, demlenmek
 zwingen|zwang|hat gezwungen|zorlamak
-aufstehen|stand auf|ist aufgestanden|ayağa kalkmak, kalkmak
-aussteigen|stieg aus|ist ausgestiegen|(araçtan) inmek
+aufstehen|stand auf|ist aufgestanden|kalkmak
+aussteigen|stieg aus|ist ausgestiegen|çıkmak, inmek
 bersten|barst|ist geborsten|patlamak, çatlamak, yarılmak
-bleiben|blieb|ist geblieben|kalmak
-bleichen|blich/bleichte|ist geblichen/ist gebleicht/hat gebleicht|ağarmak, rengi açılmak
-dringen|drang|ist gedrungen|içine işlemek, nüfuz etmek
-einsteigen|stieg ein|ist eingestiegen|(araca) binmek
-erschrecken|erschrak|ist erschrocken|irkilmek, korkmak, ürkmek
+bleiben|blieb|ist geblieben|kalmak, durmak
+bleichen|blich/bleichte|ist geblichen/ist gebleicht/hat gebleicht|beyazlatmak, aklamak, ağartmak, ağarmak
+dringen|drang|ist gedrungen|içine işlemek, girmek, nüfuz etmek
+einsteigen|stieg ein|ist eingestiegen|binmek
+erschrecken|erschrack/erschrak|ist erschrocken|üç buçuk atmak, ürkütmek, korkutmak
 fahren|fuhr|ist gefahren/hat gefahren|araçla gitmek, araç sürmek
-fallen|fiel|ist gefallen|düşmek, savaşta ölmek
+fallen|fiel|ist gefallen|düşmek, kesmek, düşüvermek, savaşta ölmek
 fliegen|flog|ist geflogen/hat geflogen|uçmak
 fliehen|floh|ist geflohen|kaçmak, tüymek
-fließen|floss|ist geflossen|akmak
-gedeihen|gedieh|ist gediehen|gelişmek, iyi büyümek
+fließen|floß/floss|ist geflossen|akmak
+gedeihen|gedieh|ist gediehen|büyümek, gelişmek
 gehen|ging|ist gegangen|gitmek
-gelingen|gelang|ist gelungen|(iş) başarılı olmak, başarmak
+gelingen|gelang|ist gelungen|başarmak
 genesen|genas|ist genesen|iyileşmek
-geschehen|geschah|ist geschehen|meydana gelmek, olmak
-gleiten|glitt|ist geglitten|kaymak, süzülmek
+geschehen|geschah|ist geschehen|olmak
+gleiten|glitt|ist geglitten|kaymak
 kommen|kam|ist gekommen|gelmek
 kriechen|kroch|ist gekrochen|sürünmek
-laufen|lief|ist gelaufen|koşmak, yürümek
-tragen|trug|hat getragen|taşımak, (kıyafet) giymek
-treffen|traf|hat getroffen|buluşmak, görüşmek
-treiben|trieb|hat getrieben|sürmek, (spor, iş) yapmak
-treten|trat|hat getreten/ist getreten|tekmelemek, tepmek, basmak
-triefen|troff/triefte|hat getroffen/hat getrieft/ist getroffen/ist getrieft|sırılsıklam olup damlamak
+laufen|lief|ist gelaufen|koşar adım yürümek, oynamak, çalıştırmak
+tragen|trug|hat getragen|götürmek, giymek, nakletmek, taşımak
+treffen|traf|hat getroffen|görüşmek, buluşmak
+treiben|trieb|hat getrieben|çalışmak, işletmek, sürmek
+treten|trat|hat getreten/ist getreten|yürümek, tekmelemek, tepmek
+triefen|troff/triefte|hat getroffen/hat getrieft/ist getroffen/ist getrieft|damlamak, akmak
 trinken|trank|hat getrunken|içmek
 trügen|trog|hat getrogen|yanıltmak, aldatmak
-tun|tat|hat getan|yapmak, etmek
-verbieten|verbot|hat verboten|yasaklamak
-verbinden|verband|hat verbunden|birleştirmek, bağlamak, ilişkilendirmek
-verbringen|verbrachte|hat verbracht|(vakit) geçirmek
-verderben|verdarb|hat verdorben/ist verdorben|bozmak, bozulmak, berbat etmek
-verdrießen|verdross|hat verdrossen|canını sıkmak
-vergessen|vergaß|hat vergessen|unutmak
-vergleichen|verglich|hat verglichen|karşılaştırmak, kıyaslamak
-verlassen|verließ|hat verlassen|terk etmek, bırakmak
+tun|tat|hat getan|yapmak, etmek, koymak, yerleştirmek
+verbieten|verbot|hat verboten|yasaklamak, men etmek
+verbinden|verband|hat verbunden|bağlamak, ilişkilendirmek, birleştirmek
+verbringen|verbrachte|hat verbracht|geçmek, geçirmek
+verderben|verdarb|hat verdorben/ist verdorben|mahvetmek, bozmak, çürümek, berbat etmek
+verdrießen|verdroß/verdross|hat verdrossen|canını sıkmak
+vergessen|vergaß|hat vergessen|unutmak, göz ardı etmek
+vergleichen|verglich|hat verglichen|kıyaslamak, mukayese etmek, karşılaştırmak
+verlassen|verließ|hat verlassen|terk etmek, boşamak, bırakmak, çıkmak
 verlieren|verlor|hat verloren|kaybetmek, yitirmek
 versprechen|versprach|hat versprochen|söz vermek
 verstehen|verstand|hat verstanden|anlamak, kavramak
-vorschlagen|schlug vor|hat vorgeschlagen|önermek
-verzeihen|verzieh|hat verziehen|affetmek
-wägen|wog/wägte|hat gewogen/hat gewägt|tartmak, ölçüp biçmek
+vorschlagen|schlug vor|hat vorgeschlagen|dövmek, önermek
+verzeihen|verzieh|hat verziehen|özür dilemek, önermek
+wägen|wog/wägte|hat gewogen/hat gewägt|tartmak, dengelemek
 waschen|wusch|hat gewaschen|yıkamak
-weben|wob/webte|hat gewoben/hat gewebt|(kumaş) dokumak
+weben|wob/webte|hat gewoben/hat gewebt|dokumak, örmek
 weisen|wies|hat gewiesen|göstermek, işaret etmek
-wenden|wandte/wendete|hat gewandt/hat gewendet|çevirmek, döndürmek
-werben|warb|hat geworben|reklam yapmak, tanıtım yapmak
+wenden|wandte/wendete|hat gewandt/hat gewendet|tercüme etmek, çevirmek
+werben|warb|hat geworben|tanıtım yapmak, reklam yapmak
 werfen|warf|hat geworfen|atmak, fırlatmak
 wiegen|wog|hat gewogen|tartmak
-winden|wand|hat gewunden|burmak, dolamak
-schieben|schob|hat geschoben|itmek, kaydırmak
-schießen|schoss|hat geschossen|ateş etmek, vurmak
+winden|wand|hat gewunden|burmak
+schieben|schob|hat geschoben|itmek
+schießen|schoß/schoss|hat geschossen|vurmak
 schlafen|schlief|hat geschlafen|uyumak
-schlagen|schlug|hat geschlagen|vurmak, dövmek, çarpmak
-schleifen|schliff|hat geschliffen|bilemek, cilalamak, yontmak
-schließen|schloss|hat geschlossen|kapatmak, sonuç çıkarmak
-schlingen|schlang|hat geschlungen|düğümlemek, dolamak, ilmek atmak
-schmeißen|schmiss|hat geschmissen|atmak (günlük dilde)
-schnauben|schnob/schnaubte|hat geschnoben/hat geschnaubt|burnundan solumak, öfkelenmek
-schneiden|schnitt|hat geschnitten|kesmek, doğramak
+schlagen|schlug|hat geschlagen|vurmak, dövmek, tokat atmak, çarpmak
+schleifen|schliff|hat geschliffen|cilalamak, bilemek, parlatmak, yontmak
+schließen|schloß/schloss|hat geschlossen|kilitlemek, kapatmak, sonuç çıkarmak
+schlingen|schlang|hat geschlungen|düğümlemek, ilmek atmak
+schmeißen|schmiß/schmiss|hat geschmissen|atmak
+schnauben|schnob/schnaubte|hat geschnoben/hat geschnaubt|ateş püskürtmek, öfkelenmek
+schneiden|schnitt|hat geschnitten|doğramak, kesmek
 schreiben|schrieb|hat geschrieben|yazmak
 schreien|schrie|hat geschrien/hat geschrieen|bağırmak, feryat etmek
 schweigen|schwieg|hat geschwiegen|susmak
 schwören|schwor|hat geschworen|yemin etmek, ant içmek
-sehen|sah|hat gesehen|görmek
-senden|sandte/sendete|hat gesandt/hat gesendet|göndermek, yollamak, iletmek
+sehen|sah|hat gesehen|görmek, bakmak
+senden|sandte/sendete|hat gesandt/hat gesendet|iletmek, yollamak, göndermek, salmak
 singen|sang|hat gesungen|şarkı söylemek
-sinnen|sann|hat gesonnen|derin düşünmek, düşüncelere dalmak
+sinnen|sann|hat gesonnen|düşünmek
 sitzen|saß|hat gesessen/ist gesessen|oturmak
-sollen|sollte|hat gesollt|gerekmek, -meli (başkasının isteği)
-speien|spie|hat gespien/hat gespieen|tükürmek, kusmak, püskürtmek
-spinnen|spann|hat gesponnen|(iplik) eğirmek, saçmalamak
+sollen|sollte|hat gesollt|lazım olmak, gerekli olmak
+speien|spie|hat gespien/hat gespieen|püskürmek, tükürmek, kusmak
+spinnen|spann|hat gesponnen|bükmek, saçmalamak
 sprechen|sprach|hat gesprochen|konuşmak
-stechen|stach|hat gestochen|(arı) sokmak, batırmak
+stichen/stechen|stach|hat gestochen|ısırmak, sokmak
 stehen|stand|hat gestanden/ist gestanden|ayakta durmak
-stehlen|stahl|hat gestohlen|çalmak, aşırmak
+stehlen|stahl|hat gestohlen|çarpmak, çalmak, araklamak, aşırmak
 stinken|stank|hat gestunken|kötü kokmak
-stoßen|stieß|hat gestoßen/ist gestoßen|dürtmek, itmek, toslamak
-streichen|strich|hat gestrichen|boyamak, sürmek, sıvazlamak
-streiten|stritt|hat gestritten|kavga etmek, tartışmak
-lassen|ließ|hat gelassen|bırakmak, izin vermek
-leiden|litt|hat gelitten|acı çekmek, azap çekmek
+stoßen|stieß|hat gestoßen/ist gestoßen|dürtmek, sarsmak, çarpmak, itmek, toslamak
+streichen|strich|hat gestrichen|kaplamak, boyamak, sürmek, silmek, sıvazlamak
+streiten|stritt|hat gestritten|savaşmak, kavga etmek, atışmak
+lassen|ließ|hat gelassen|bırakmak, razı olmak
+leiden|litt|hat gelitten|üzülmek, azap çekmek
 leihen|lieh|hat geliehen|ödünç vermek
 lesen|las|hat gelesen|okumak
-liegen|lag|hat gelegen/ist gelegen|yatmak, uzanmak, bulunmak
+liegen|lag|hat gelegen/ist gelegen|uzanmak, yatmak, durmak, bulunmak
 lügen|log|hat gelogen|yalan söylemek
-mahlen|mahlte|hat gemahlen|öğütmek, (kahve) çekmek
-meiden|mied|hat gemieden|kaçınmak, sakınmak
-melken|melkte/molk|hat gemolken/hat gemelkt|(süt) sağmak
-messen|maß|hat gemessen|ölçmek
-mögen|mochte|hat gemocht|hoşlanmak, sevmek
-müssen|musste|hat gemusst|zorunda olmak, mecbur olmak
+mahlen|mahlte|hat gemahlen|öğütmek, dövmek, çekmek
+meiden|mied|hat gemieden|kaçınmak, sakınmak, önlemek
+melken|melkte/molk|hat gemolken/hat gemelkt|sağmak
+messen|maß|hat gemessen|ölçü almak, ölçmek
+mögen|mochte|hat gemocht|sevmek, hoşlanmak, hoşuna gitmek
+müssen|mußte/musste|hat gemußt/hat gemusst|zorunda olmak, mecbur olmak
 nehmen|nahm|hat genommen|almak
 nennen|nannte|hat genannt|isimlendirmek, ad koymak, demek
 pfeifen|pfiff|hat gepfiffen|ıslık çalmak
-preisen|pries|hat gepriesen|övmek, methetmek
-raten|riet|hat geraten|tahmin etmek, öğüt vermek
-reiben|rieb|hat gerieben|ovmak, sürtmek, rendelemek
-reißen|riss|hat gerissen/ist gerissen|yırtmak, koparmak, kopmak
-riechen|roch|hat gerochen|kokmak, koklamak
+preisen|pries|hat gepriesen|methetmek, övmek
+raten|riet|hat geraten|tavsiye etmek, tahmin etmek, öğüt vermek
+reiben|rieb|hat gerieben|ovmak, sürtmek, ovuşturmak, rendelemek
+reißen|riß/riss|hat gerissen/ist gerissen|kesmek, kopmak, yırtmak
+riechen|roch|hat gerochen|kokmak
 ringen|rang|hat gerungen|güreşmek
-rufen|rief|hat gerufen|seslenmek, çağırmak
-saufen|soff|hat gesoffen|kafayı çekmek, (hayvan) içmek
+rufen|rief|hat gerufen|bağırmak, seslenmek, çağırmak, aramak
+saufen|soff|hat gesoffen|kafayı çekmek, içmek
 saugen|sog/saugte|hat gesogen/hat gesaugt|emmek
-schaffen|schuf|hat geschaffen|yaratmak, meydana getirmek
-schallen|scholl/schallte|hat geschallt|yankılanmak, ses vermek
-scheinen|schien|hat geschienen|parlamak, ışık saçmak, görünmek
-scheißen|schiss|hat geschissen|sıçmak
+schaffen|schuf|hat geschaffen|becermek, başarmak, yaratmak, meydana getirmek
+schallen|scholl/schallte|hat geschallt|seslenmek, seda vermek
+scheinen|schien|hat geschienen|görünmek, ışık saçmak, parlamak, belirmek
+scheißen|schiß/schiss|hat geschißen/hat geschissen|sıçmak
 schelten|schalt|hat gescholten|azarlamak
-scheren|schor|hat geschoren|kırkmak, (makasla) kesmek
-misslingen|misslang|ist misslungen|başarısız olmak
-quellen|quoll|ist gequollen|fışkırmak, kaynayıp çıkmak
+scheren|schor|hat geschoren|makaslamak, (makasla) kesmek
+mißlingen/misslingen|mißlang/misslang|ist mißlungen/ist misslungen|başaramamak, başarısız olmak
+quellen|quoll|ist gequollen|fışkırmak, kaynamak
 reiten|ritt|ist geritten/hat geritten|ata binmek
-rennen|rannte|ist gerannt|koşmak (hızla), yarışmak
-rinnen|rann|ist geronnen|süzülerek akmak, damlamak
-scheiden|schied|ist geschieden/hat geschieden|ayrılmak, ayırmak
-schleichen|schlich|ist geschlichen|sinsice yaklaşmak, sessizce dolaşmak
-schmelzen|schmolz|ist geschmolzen/hat geschmolzen|erimek, eritmek
+rennen|rannte|ist gerannt|koşmak (yarışmak)
+rinnen|rann|ist geronnen|damlamak, akmak
+scheiden|schied|ist geschieden/hat geschieden|ayrıştırmak, ayırmak
+schleichen|schlich|ist geschlichen|sinsi sinsi dolaşmak, sessizce yaklaşmak
+schmelzen|schmolz|ist geschmolzen/hat geschmolzen|eritmek, erimek
 schreiten|schritt|ist geschritten|adım atmak
-schwellen|schwoll|ist geschwollen|şişmek, kabarmak
+schwellen|schwoll|ist geschwollen|kabarmak, dalga yükselmek
 schwimmen|schwamm|ist geschwommen/hat geschwommen|yüzmek
-schwinden|schwand|ist geschwunden|azalmak, kaybolmak
-schwingen|schwang|hat geschwungen/ist geschwungen|sallanmak, sallamak
-sein|war|ist gewesen|olmak (bir halde bulunmak)
-sinken|sank|ist gesunken|batmak, alçalmak
-sprießen|spross|ist gesprossen|filizlenmek
+schwinden|schwand|ist geschwunden|dolandırmak
+schwingen|schwang|ist geschwungen/hat geschwungen|çalkalamak
+sein|war|ist gewesen|olmak
+sinken|sank|ist gesunken|batmak, alçalmak, düşmek
+sprießen|sproß/spross|ist gesprossen|desteklemek
 springen|sprang|ist gesprungen|atlamak, sıçramak
-steigen|stieg|ist gestiegen|yükselmek, artmak, çıkmak
+steigen|stieg|ist gestiegen|artmak, yükselmek, çıkmak
 sterben|starb|ist gestorben|ölmek
-verbleichen|verblich|ist verblichen|solmak
-wachsen|wuchs|ist gewachsen|büyümek, yetişmek
-weichen|wich|ist gewichen|geri çekilmek, boyun eğmek
-werden|wurde|ist geworden|olmak (-e dönüşmek)
-ziehen|zog|ist gezogen|(başka yere) taşınmak
+verbleichen|verblich|ist verblichen|solmak, ölmek
+wachsen|wuchs|ist gewachsen|mumlamak, büyümek, yetişmek, bitmek
+weichen|wich|ist gewichen|baş eğmek, teslim etmek, razı olmak
+werden|wurde|ist geworden|olmak
+ziehen|zog|ist gezogen|çekmek, demlenmek
 `;
 
-// Kartta gösterilmeyen ama Türkçe cevap olarak doğru sayılan eş anlamlılar
+// Kartta gösterilmeyen ama Türkçe cevap olarak doğru sayılan karşılıklar
 const ESANLAM = `
 anrufen|telefonla aramak, telefon açmak
-anziehen|giyinmek, üstünü giymek
-backen|pişirmek, kızartmak, fırınlamak
+anziehen|giymek, giydirmek, üstünü giymek
+backen|pişirmek, fırınlamak
 befehlen|emir vermek
-beißen|sokmak
-bekommen|edinmek, elde etmek, teslim almak
+bekommen|teslim almak
 betrügen|kandırmak
-bewegen|yöneltmek, teşvik etmek
-biegen|kıvırmak, dönmek
-bieten|vermek, önermek
-binden|sarmak
+bewegen|sevk etmek, ikna etmek, yöneltmek, teşvik etmek
+biegen|dönmek, kıvırmak
+bieten|sunmak, teklif etmek, vermek, önermek, tedarik etmek, müsaade etmek
 bitten|istemek
-blasen|esmek
 braten|tavada kızartmak, kavurmak
-brechen|kesmek, yarmak, bozmak
-brennen|yakmak, tutuşmak
+brechen|kırılmak, bozmak
 denken|sanmak, zannetmek
-dürfen|izni olmak, izin verilmek, yapabilmek, edebilmek, bir şey yapmaya izinli olmak
-einladen|davet etmek
-empfangen|almak, ağırlamak
+dürfen|izinli olmak, -ebilmek, izni olmak, izin verilmek, yapabilmek, edebilmek
+empfangen|kabul etmek, ağırlamak
 empfehlen|önermek
 empfinden|duyumsamak
-erlesen|seçmek
-erklimmen|çıkmak, tepeye ulaşmak
+erlesen|özenle seçmek, seçmek
+erklimmen|zirveye ulaşmak
 essen|yemek
 fangen|tutmak
 fernsehen|televizyon izlemek, tv izlemek, tv seyretmek, televizyona bakmak
-flechten|örgü örmek
-fressen|yutmak, yemek yemek
-frieren|dondurmak
-gären|ekşitmek, fermente olmak
-geben|bahşetmek
-gefallen|hoşlanmak, hoşuna gitmek
+fressen|yemek
+gären|ekşimek, fermente olmak
 gelten|geçmek, geçerli sayılmak
-genießen|keyfini çıkarmak, zevk duymak, keyif almak, tadına varmak
+genießen|tadını çıkarmak, zevk almak, keyfini çıkarmak, keyif almak, tadına varmak
+gießen|dökmek
 gleichen|aynı olmak
 graben|kazı yapmak
-greifen|ele geçirmek, uzanmak
+greifen|uzanmak
 halten|elde tutmak, tutunmak
-hängen|asmak, sarkmak, asılmak
-heben|yukarı kaldırmak
-heißen|isimlendirilmek, adlandırılmak, isim vermek, isminde olmak, ismi olmak, anlamına gelmek
+hängen|asılı olmak, sarkmak, asılmak
+heben|kaldırmak
+heißen|adı olmak, isimlendirilmek, adlandırılmak, isminde olmak, ismi olmak, anlamına gelmek
 kennen|tanıyor olmak
-klingen|çalmak, ses çıkarmak, tınlamak, çınlatmak
-können|edebilmek, bilmek, muktedir olmak
-laden|doldurmak, yükletmek
+klingen|çınlamak, kulağa ... gelmek, ses çıkarmak, tınlamak
+können|-ebilmek, muktedir olmak
+laden|yükletmek
 wollen|arzu etmek
+ziehen|taşınmak
 zwingen|mecbur etmek, mecbur bırakmak, zorunda bırakmak
-aufstehen|uyanmak, yataktan kalkmak
-aussteigen|çıkmak, araçtan inmek
-bersten|yarılmak
-bleiben|durmak
-bleichen|beyazlamak, beyazlatmak, ağartmak, solmak
-dringen|girmek, sızmak
+aufstehen|ayağa kalkmak, uyanmak, yataktan kalkmak
+aussteigen|araçtan inmek
+bleichen|rengi açılmak, beyazlamak, solmak
+dringen|sızmak
 einsteigen|girmek
-erschrecken|korkuya kapılmak
+erschrecken|irkilmek, korkmak, ürkmek, korkuya kapılmak
 fahren|sürmek, gitmek, araba sürmek, araba kullanmak, araç kullanmak
 fließen|dökülmek
-gedeihen|büyümek, serpilmek
-gelingen|başarıya ulaşmak, başarılmak
+gedeihen|iyi büyümek, serpilmek
+gelingen|başarılı olmak, başarıya ulaşmak, başarılmak
 genesen|sağlığına kavuşmak
-geschehen|gerçekleşmek, vuku bulmak
+geschehen|meydana gelmek, gerçekleşmek, vuku bulmak
+gleiten|süzülmek
 kriechen|emeklemek
-tragen|götürmek, nakletmek, üzerinde taşımak
+laufen|koşmak, yürümek
+tragen|üzerinde taşımak
 treffen|rastlamak, karşılaşmak, isabet etmek
-treiben|işletmek, sürüklemek
-treten|ayak basmak, tekme atmak, adım atmak
-triefen|damlamak, akmak
+treiben|yapmak, sürüklemek
+treten|basmak, ayak basmak, tekme atmak, adım atmak
+triefen|sırılsıklam olup damlamak
 trügen|kandırmak
-tun|koymak
-verbieten|men etmek
 verbringen|zaman geçirmek
-verderben|çürümek, mahvetmek
+verderben|bozulmak
 verdrießen|can sıkmak, canı sıkılmak, kızdırmak
 vergessen|aklından çıkmak
-vergleichen|mukayese etmek
-verlassen|ayrılmak, çıkmak
+verlassen|ayrılmak
 vorschlagen|öneri sunmak, öneride bulunmak, teklif etmek
-verzeihen|bağışlamak
-wägen|dengelemek
+verzeihen|affetmek, bağışlamak
+wägen|ölçüp biçmek
 waschen|çamaşır yıkamak
-weben|örmek
-wenden|tersine çevirmek
+wenden|döndürmek, tersine çevirmek
 werben|reklamını yapmak, tanıtmak
-winden|sarmak
-schieben|sürmek
-schießen|silah atmak, şut çekmek, şut atmak
-schlagen|tokat atmak
-schleifen|parlatmak, zımparalamak, taşlamak
-schließen|kilitlemek, bitirmek
-schlingen|sarmak
+winden|dolamak, sarmak
+schieben|kaydırmak, sürmek
+schießen|ateş etmek, silah atmak, şut çekmek, şut atmak
+schleifen|zımparalamak, taşlamak
+schließen|bitirmek
+schlingen|dolamak, sarmak
 schmeißen|fırlatmak
-schnauben|solumak, burnunu çekmek
+schnauben|burnundan solumak, solumak, burnunu çekmek
 schreien|çığlık atmak, haykırmak
 schweigen|sessiz kalmak, sessiz olmak
-sehen|bakmak, izlemek
+sehen|izlemek
 singen|söylemek
-sinnen|düşünmek, kafa yormak
-sollen|gerekli olmak, lazım olmak, -malı
-spinnen|bükmek, delirmek, iplik bükmek, kafayı yemek
-stechen|ısırmak, delmek, bıçaklamak, saplamak, iğnelemek
+sinnen|derin düşünmek, düşüncelere dalmak, kafa yormak
+sollen|gerekmek, -meli, -malı
+speien|püskürtmek
+spinnen|eğirmek, delirmek, iplik bükmek, kafayı yemek
+stichen|batırmak, delmek, bıçaklamak, saplamak, iğnelemek
 stehen|durmak, dikilmek
-stehlen|araklamak, hırsızlık yapmak
+stehlen|hırsızlık yapmak
 stinken|pis kokmak, kokmak, leş gibi kokmak
-stoßen|çarpmak, sarsmak
-streichen|silmek, okşamak, üstünü çizmek, badana yapmak
-streiten|atışmak, savaşmak, çekişmek, münakaşa etmek
-lassen|razı olmak
-leiden|üzülmek, çekmek
+streichen|okşamak, üstünü çizmek, badana yapmak
+streiten|tartışmak, çekişmek, münakaşa etmek
+lassen|izin vermek
+leiden|acı çekmek, çekmek
 leihen|ödünç almak, borç vermek
-liegen|durmak
 meiden|uzak durmak
-messen|ölçü almak
-mögen|beğenmek, hoşuna gitmek
+mögen|beğenmek
 müssen|mecburiyetinde olmak, -malı, -meli, gerekmek
 nennen|adlandırmak, isim vermek, isim koymak
-raten|tavsiye etmek, bilmece çözmek
-reiben|ovuşturmak
-reißen|kesmek, yırtılmak
-rufen|bağırmak, aramak
-saufen|çok içmek, içki içmek, içmek
+raten|bilmece çözmek
+reißen|koparmak, yırtılmak
+riechen|koklamak
+saufen|çok içmek, içki içmek
 schaffen|oluşturmak
-schallen|seslenmek, çınlamak, ses çıkarmak
-scheinen|belirmek, gibi görünmek
+schallen|yankılanmak, ses vermek, çınlamak, ses çıkarmak
+scheinen|gibi görünmek
 schelten|paylamak
-scheren|makaslamak, tıraş etmek
-misslingen|başaramamak
-quellen|kaynamak, kabarmak
+scheren|kırkmak, kesmek, tıraş etmek
+quellen|kaynayıp çıkmak, kabarmak
 reiten|at binmek, at sürmek
-rinnen|akmak, sızmak
-scheiden|ayrıştırmak, boşanmak
-schleichen|sinsi sinsi dolaşmak, sessizce yaklaşmak
+rennen|koşmak, yarışmak
+rinnen|süzülerek akmak, sızmak
+scheiden|ayrılmak, boşanmak
+schleichen|sinsice yaklaşmak, sessizce dolaşmak
 schreiten|yürümek, adımlamak
-schwinden|yok olmak, eksilmek
-schwingen|çalkalamak, salınmak, savurmak
-sinken|düşmek
-sprießen|yeşermek, tomurcuklanmak, çimlenmek
+schwellen|şişmek
+schwinden|azalmak, kaybolmak, yok olmak, eksilmek
+schwingen|sallanmak, sallamak, salınmak, savurmak
+sprießen|filizlenmek, yeşermek, tomurcuklanmak, çimlenmek
 springen|zıplamak
 steigen|tırmanmak
 sterben|vefat etmek
 wachsen|gelişmek
-weichen|çekilmek, yol vermek, teslim olmak
+weichen|geri çekilmek, boyun eğmek, çekilmek, yol vermek, teslim olmak
 werden|dönüşmek, haline gelmek
 `;
