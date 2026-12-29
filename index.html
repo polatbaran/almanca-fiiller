@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Almanca düzensiz fiiller</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="description" content="Türkçesini gör, Almanca fiilin üç halini yaz.">
+<meta name="theme-color" content="#ffd400">
+<meta name="apple-mobile-web-app-title" content="Fiiller">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikon.png">
+<link rel="apple-touch-icon" href="ikon.png">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#ffd400;color:#15151a;color-scheme:light;font:17px/1.4 "Avenir Next",Avenir,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:460px;min-height:100%;margin:auto;padding:max(10px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+button{font:inherit;font-weight:600;color:inherit;border:0;border-radius:10px;min-height:46px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #1c49c2;outline-offset:2px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:12px}
+header p{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yol{flex:1;height:8px;border-radius:4px;background:#d9b400;overflow:hidden}
+.yol i{display:block;height:100%;width:0;background:#15151a;transition:width .3s}
+#bastan{background:none;padding:0 4px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+/* Çizgili kelime kartı: üstte kırmızı, altta mavi satırlar */
+.kart{background:#fff;border-radius:12px;box-shadow:0 5px 0 #d9b400;overflow:hidden}
+.on{min-height:116px;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;border-bottom:2px solid #e0322b}
+h1{margin:0;font-size:32px;line-height:1.1;font-weight:700;overflow-wrap:break-word;text-wrap:balance}
+#diger{margin:6px 0 0;color:#50505a}
+.satir{display:grid;grid-template-columns:92px 1fr 30px;align-items:center;padding:0 14px 0 18px;border-bottom:1px solid #a9c4ea}
+.satir:last-child{border:0}
+label{font-size:15px;color:#50505a}
+input{width:100%;height:52px;border:0;background:none;color:#15151a;font-family:inherit;font-size:20px;font-weight:600;outline:0;padding:0;border-radius:0}
+input::placeholder{color:#8a8a94;font-weight:400}
+.satir:focus-within{box-shadow:inset 5px 0 #1c49c2}
+.satir b{font-size:22px;text-align:center}
+.satir.dogru{background:#d5f2dc}.satir.dogru b,.satir.dogru label{color:#0c6b2c}
+.satir.yanlis{background:#e0322b;animation:salla .3s}
+.satir.yanlis :is(b,label,input){color:#fff}
+.satir.yanlis input::placeholder{color:#ffd9d6}
+.cevap{grid-column:2/4;margin:0;padding:0 0 9px;font-weight:700;font-size:19px}
+@keyframes salla{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.harf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.harf button{background:#fff;font-size:20px;min-height:44px}
+#mesaj{margin:0;min-height:24px;text-align:center;font-weight:600}
+.ana{background:#15151a;color:#fff;min-height:54px;font-size:18px;width:100%}
+.alt{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
+.alt button{background:#ffe666}
+#bitti{margin:auto 0;text-align:center}
+#bitti p{margin:12px 0 24px}
+@media(max-height:560px){.on{min-height:84px;padding-block:8px}h1{font-size:26px}input{height:44px}main{gap:7px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p id="sayac"></p>
+    <div class="yol"><i id="cubuk"></i></div>
+    <button id="bastan" type="button">Baştan</button>
+  </header>
+  <form id="oyun" autocomplete="off" style="display:contents">
+    <div class="kart">
+      <div class="on"><h1 id="anlam"></h1><p id="diger"></p></div>
+      <div id="satirlar"></div>
+    </div>
+    <div class="harf" id="harfler"></div>
+    <p id="mesaj" role="status"></p>
+    <button class="ana" id="ana" type="submit">Kontrol et</button>
+    <div class="alt" id="alt">
+      <button type="button" id="ipucu">İpucu</button>
+      <button type="button" id="goster">Doğrusunu göster</button>
+      <button type="button" id="gec">Geç</button>
+    </div>
+  </form>
+  <section id="bitti" hidden>
+    <h1>Hepsini bildin!</h1>
+    <p>Destedeki bütün fiilleri doğru yazdın.</p>
+    <button class="ana" id="yeniden" type="button">Desteyi yeniden karıştır</button>
+  </section>
+</main>
+<script src="fiiller.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const LISTE = FIILLER.trim().split('\n').map(s => {
+  const [inf, prat, perf, anlam] = s.split('|');
+  // Parantez içindeki virgüllerde bölme
+  const anlamlar = anlam.split(/,\s*(?![^(]*\))/);
+  return {id: inf + '|' + perf.split('/')[0], bicim: [[inf], prat.split('/'), perf.split('/')], anlamlar,
+          ana: anlamlar[0].replace(/\(.*?\)/g, '').trim()};
+});
+const BUL = new Map(LISTE.map(f => [f.id, f]));
+const ALAN = [['mastar', 'Mastar', 'Infinitiv'], ['ikinci', '2. hal', 'Präteritum'], ['ucuncu', '3. hal', 'hat / ist …']];
+
+$('satirlar').innerHTML = ALAN.map(([id, ad, yer], i) =>
+  `<div class="satir"><label for="${id}">${ad}</label><input id="${id}" lang="de" placeholder="${yer}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="${i < 2 ? 'next' : 'done'}"><b aria-hidden="true"></b><p class="cevap" hidden></p></div>`).join('');
+$('harfler').innerHTML = [...'äöüß'].map(h => `<button type="button" aria-label="${h} harfini ekle">${h}</button>`).join('');
+const satir = [...document.querySelectorAll('.satir')], kutu = ALAN.map(a => $(a[0]));
+
+const sade = s => s.normalize('NFC').replace(/İ/g, 'i').toLowerCase().replace(/ı/g, 'i').replace(/[\/.,!]/g, '').replace(/\s+/g, ' ').trim();
+// 1996 öncesi yazım da doğru sayılır: wusste = wußte
+const eski = s => s.replace(/ss(?![aeiouäöü])/g, 'ß');
+const uyar = (yazi, bicimler) => bicimler.some(b => yazi === b || yazi === eski(b));
+
+const ANAHTAR = 'almanca-fiiller-1';
+let deste = [], hataVar = false, bitti = false, son = kutu[0];
+const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(deste)); } catch {} };
+function yukle() {
+  try {
+    const d = JSON.parse(localStorage.getItem(ANAHTAR));
+    if (Array.isArray(d)) { deste = d.filter(id => BUL.has(id)); return; }
+  } catch {}
+  karistir();
+}
+function karistir() {
+  deste = LISTE.map(f => f.id);
+  for (let i = deste.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deste[i], deste[j]] = [deste[j], deste[i]];
+  }
+  kaydet();
+}
+const kart = () => BUL.get(deste[0]);
+// Bilinmeyen kart destede birkaç kart sonraya konur
+const sonraya = n => { const id = deste.shift(); deste.splice(n, 0, id); kaydet(); };
+
+function temizle(i) { satir[i].classList.remove('dogru', 'yanlis'); satir[i].querySelector('b').textContent = ''; kutu[i].removeAttribute('aria-invalid'); }
+function ciz(odak) {
+  const bilinen = LISTE.length - deste.length;
+  $('sayac').textContent = `${bilinen} / ${LISTE.length}`;
+  $('cubuk').style.width = 100 * bilinen / LISTE.length + '%';
+  $('oyun').style.display = deste.length ? 'contents' : 'none';
+  $('bitti').hidden = !!deste.length;
+  if (!deste.length) return;
+  hataVar = bitti = false;
+  const f = kart();
+  $('anlam').textContent = f.anlamlar[0];
+  $('diger').textContent = f.anlamlar.slice(1).join(', ');
+  kutu.forEach((k, i) => { k.value = ''; k.readOnly = false; temizle(i); satir[i].querySelector('.cevap').hidden = true; });
+  $('mesaj').textContent = '';
+  $('ana').textContent = 'Kontrol et';
+  $('alt').hidden = $('harfler').hidden = false;
+  if (odak) kutu[0].focus();
+}
+function kapat(mesaj) {
+  bitti = true;
+  kutu.forEach(k => k.readOnly = true);
+  $('mesaj').textContent = mesaj;
+  $('ana').textContent = 'Sonraki kart';
+  $('alt').hidden = $('harfler').hidden = true;
+}
+function kontrol() {
+  const yazi = kutu.map(k => sade(k.value));
+  if (!yazi.some(Boolean)) { kutu[0].focus(); $('mesaj').textContent = 'Önce cevabını yaz.'; return; }
+  const f = kart();
+  // Aynı anlama gelen fiiller de kabul edilir, ama üç hal aynı fiile ait olmalı
+  const adaylar = [f, ...LISTE.filter(x => x !== f && x.ana === f.ana && x.ana !== 'olmak')];
+  let sonuc, enIyi = -1;
+  for (const a of adaylar) {
+    const r = a.bicim.map((b, i) => uyar(yazi[i], b));
+    const puan = r[0] * 1.5 + r[1] + r[2];
+    if (puan > enIyi) { enIyi = puan; sonuc = r; }
+  }
+  sonuc.forEach((ok, i) => {
+    temizle(i);
+    if (!yazi[i]) return;
+    void satir[i].offsetWidth;
+    satir[i].classList.add(ok ? 'dogru' : 'yanlis');
+    satir[i].querySelector('b').textContent = ok ? '✓' : '✕';
+    if (!ok) { hataVar = true; kutu[i].setAttribute('aria-invalid', 'true'); }
+  });
+  if (sonuc.every(Boolean)) {
+    kapat(hataVar ? 'Doğru! Pekişsin diye bu kart yine gelecek.' : 'Doğru!');
+    return;
+  }
+  const ilk = sonuc.indexOf(false);
+  $('mesaj').textContent = sonuc.some((ok, i) => !ok && yazi[i])
+    ? (yazi[2] && !/^(hat|ist) /.test(yazi[2]) ? '3. halin başına hat ya da ist yaz.' : 'Yanlış var, tekrar dene.')
+    : 'Buraya kadar doğru, kalanları da yaz.';
+  kutu[ilk].focus();
+}
+function ileri(odak) {
+  if (hataVar) sonraya(8); else { deste.shift(); kaydet(); }
+  ciz(odak);
+}
+$('oyun').addEventListener('submit', e => { e.preventDefault(); bitti ? ileri(true) : kontrol(); });
+kutu.forEach((k, i) => {
+  k.addEventListener('focus', () => son = k);
+  k.addEventListener('input', () => { temizle(i); $('mesaj').textContent = ''; });
+  k.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing && !bitti && i < 2) { e.preventDefault(); kutu[i + 1].focus(); }
+  });
+});
+for (const t of ["pointerdown", "mousedown"]) $("harfler").addEventListener(t, e => e.preventDefault()); // klavye kapanmasın
+$('harfler').addEventListener('click', e => {
+  const h = e.target.closest('button'); if (!h) return;
+  son.focus();
+  son.setRangeText(h.textContent, son.selectionStart, son.selectionEnd, 'end');
+  son.dispatchEvent(new Event('input'));
+});
+$('ipucu').onclick = () => { $('mesaj').textContent = `Mastar “${kart().bicim[0][0][0]}” harfiyle başlıyor.`; };
+$('goster').onclick = () => {
+  hataVar = true;
+  kart().bicim.forEach((b, i) => {
+    const c = satir[i].querySelector('.cevap');
+    c.textContent = b[0]; c.hidden = false;
+    if (!satir[i].classList.contains('dogru')) temizle(i);
+  });
+  document.activeElement.blur();
+  kapat('Bu kart birazdan yine gelecek.');
+};
+$('gec').onclick = () => { sonraya(15); ciz(true); };
+$('bastan').onclick = () => { if (confirm('İlerlemen silinsin ve deste baştan karıştırılsın mı?')) { karistir(); ciz(); } };
+$('yeniden').onclick = () => { karistir(); ciz(); };
+yukle(); ciz();
+}
+</script>
+</body>
+</html>
