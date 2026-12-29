@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Almanca düzensiz fiiller</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="description" content="Türkçesini gör, Almanca fiilin üç halini yaz.">
+<meta name="description" content="Türkçesi ya da Almancası çıkan fiilin karşılığını ve hallerini yaz.">
 <meta name="theme-color" content="#ffd400">
 <meta name="apple-mobile-web-app-title" content="Fiiller">
 <link rel="manifest" href="manifest.json">
@@ -80,10 +80,11 @@ input::placeholder{color:#8a8a94;font-weight:400}
     <button class="ana" id="yeniden" type="button">Desteyi yeniden karıştır</button>
   </section>
 </main>
-<script src="fiiller.js"></script>
+<script src="fiiller.js?v=2"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
+const ES = new Map(ESANLAM.trim().split('\n').map(s => s.split('|')));
 const LISTE = FIILLER.trim().split('\n').map(s => {
   const [inf, prat, perf, anlam] = s.split('|');
   // Parantez içindeki virgüllerde bölme
@@ -91,8 +92,10 @@ const LISTE = FIILLER.trim().split('\n').map(s => {
   return {id: inf + '|' + perf.split('/')[0], bicim: [[inf], prat.split('/'), perf.split('/')], anlamlar,
           ana: anlamlar[0].replace(/\(.*?\)/g, '').trim()};
 });
-const BUL = new Map(LISTE.map(f => [f.id, f]));
-const ALAN = [['mastar', 'Mastar', 'Infinitiv'], ['ikinci', '2. hal', 'Präteritum'], ['ucuncu', '3. hal', 'hat / ist …']];
+// Her fiilin iki kartı var: 'tr' Türkçesini gösterip mastarı, 'de' mastarı gösterip Türkçesini sorar
+const KARTLAR = LISTE.flatMap(f => ['tr', 'de'].map(yon => ({id: yon + ':' + f.id, yon, f})));
+const BUL = new Map(KARTLAR.map(k => [k.id, k]));
+const ALAN = [['ilk', 'Mastar', 'Infinitiv'], ['ikinci', '2. hal', 'Präteritum'], ['ucuncu', '3. hal', 'hat / ist …']];
 
 $('satirlar').innerHTML = ALAN.map(([id, ad, yer], i) =>
   `<div class="satir"><label for="${id}">${ad}</label><input id="${id}" lang="de" placeholder="${yer}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="${i < 2 ? 'next' : 'done'}"><b aria-hidden="true"></b><p class="cevap" hidden></p></div>`).join('');
@@ -104,18 +107,27 @@ const sade = s => s.normalize('NFC').replace(/İ/g, 'i').toLowerCase().replace(/
 const eski = s => s.replace(/ss(?![aeiouäöü])/g, 'ß');
 const uyar = (yazi, bicimler) => bicimler.some(b => yazi === b || yazi === eski(b));
 
-const ANAHTAR = 'almanca-fiiller-1';
+// Türkçe cevap: listedeki anlamlardan biri yeter; parantez içi isteğe bağlı, ş/s gibi farklar sayılmaz
+const katla = s => sade(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-()]/g, ' ').replace(/\s+/g, ' ').trim();
+const turkceler = f => new Set([...f.anlamlar, ...(ES.get(f.bicim[0][0]) || '').split(/,\s*/)]
+  .flatMap(a => [a.replace(/\(.*?\)/g, ' '), a.replace(/[()]/g, ' ')]).map(katla).filter(Boolean));
+const turkceUyar = (yazi, f) => { const t = turkceler(f); return [yazi, ...yazi.split(/[,;\/]/)].some(p => t.has(katla(p))); };
+
+const ANAHTAR = 'almanca-fiiller-2', ESKI = 'almanca-fiiller-1';
 let deste = [], hataVar = false, bitti = false, son = kutu[0];
 const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(deste)); } catch {} };
 function yukle() {
   try {
     const d = JSON.parse(localStorage.getItem(ANAHTAR));
     if (Array.isArray(d)) { deste = d.filter(id => BUL.has(id)); return; }
+    // İlk sürümdeki ilerleme: bilinen Türkçe kartlar yeniden sorulmaz
+    const e = JSON.parse(localStorage.getItem(ESKI));
+    if (Array.isArray(e)) { karistir(KARTLAR.filter(k => k.yon === 'de' || e.includes(k.f.id))); return; }
   } catch {}
   karistir();
 }
-function karistir() {
-  deste = LISTE.map(f => f.id);
+function karistir(kartlar = KARTLAR) {
+  deste = kartlar.map(k => k.id);
   for (let i = deste.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [deste[i], deste[j]] = [deste[j], deste[i]];
@@ -128,16 +140,22 @@ const sonraya = n => { const id = deste.shift(); deste.splice(n, 0, id); kaydet(
 
 function temizle(i) { satir[i].classList.remove('dogru', 'yanlis'); satir[i].querySelector('b').textContent = ''; kutu[i].removeAttribute('aria-invalid'); }
 function ciz(odak) {
-  const bilinen = LISTE.length - deste.length;
-  $('sayac').textContent = `${bilinen} / ${LISTE.length}`;
-  $('cubuk').style.width = 100 * bilinen / LISTE.length + '%';
+  const bilinen = KARTLAR.length - deste.length;
+  $('sayac').textContent = `${bilinen} / ${KARTLAR.length}`;
+  $('cubuk').style.width = 100 * bilinen / KARTLAR.length + '%';
   $('oyun').style.display = deste.length ? 'contents' : 'none';
   $('bitti').hidden = !!deste.length;
   if (!deste.length) return;
   hataVar = bitti = false;
-  const f = kart();
-  $('anlam').textContent = f.anlamlar[0];
-  $('diger').textContent = f.anlamlar.slice(1).join(', ');
+  const {f, yon} = kart(), de = yon === 'de', mastar = f.bicim[0][0];
+  $('anlam').textContent = de ? mastar : f.anlamlar[0];
+  $('anlam').lang = de ? 'de' : 'tr';
+  // ziehen iki ayrı fiil gibi: hangisinin sorulduğu yazılır
+  $('diger').textContent = !de ? f.anlamlar.slice(1).join(', ')
+    : LISTE.filter(x => x.bicim[0][0] === mastar).length > 1 ? `(“${f.bicim[2][0].split(' ')[0]}” ile kullanılan)` : '';
+  satir[0].querySelector('label').textContent = de ? 'Türkçe' : 'Mastar';
+  kutu[0].placeholder = de ? 'anlamı' : 'Infinitiv';
+  kutu[0].lang = de ? 'tr' : 'de';
   kutu.forEach((k, i) => { k.value = ''; k.readOnly = false; temizle(i); satir[i].querySelector('.cevap').hidden = true; });
   $('mesaj').textContent = '';
   $('ana').textContent = 'Kontrol et';
@@ -154,12 +172,12 @@ function kapat(mesaj) {
 function kontrol() {
   const yazi = kutu.map(k => sade(k.value));
   if (!yazi.some(Boolean)) { kutu[0].focus(); $('mesaj').textContent = 'Önce cevabını yaz.'; return; }
-  const f = kart();
+  const {f, yon} = kart(), de = yon === 'de';
   // Aynı anlama gelen fiiller de kabul edilir, ama üç hal aynı fiile ait olmalı
-  const adaylar = [f, ...LISTE.filter(x => x !== f && x.ana === f.ana && x.ana !== 'olmak')];
+  const adaylar = de ? [f] : [f, ...LISTE.filter(x => x !== f && x.ana === f.ana && x.ana !== 'olmak')];
   let sonuc, enIyi = -1;
   for (const a of adaylar) {
-    const r = a.bicim.map((b, i) => uyar(yazi[i], b));
+    const r = a.bicim.map((b, i) => de && !i ? turkceUyar(kutu[0].value, f) : uyar(yazi[i], b));
     const puan = r[0] * 1.5 + r[1] + r[2];
     if (puan > enIyi) { enIyi = puan; sonuc = r; }
   }
@@ -172,6 +190,7 @@ function kontrol() {
     if (!ok) { hataVar = true; kutu[i].setAttribute('aria-invalid', 'true'); }
   });
   if (sonuc.every(Boolean)) {
+    if (de) $('diger').textContent = f.anlamlar.join(', ');
     kapat(hataVar ? 'Doğru! Pekişsin diye bu kart yine gelecek.' : 'Doğru!');
     return;
   }
@@ -200,12 +219,16 @@ $('harfler').addEventListener('click', e => {
   son.setRangeText(h.textContent, son.selectionStart, son.selectionEnd, 'end');
   son.dispatchEvent(new Event('input'));
 });
-$('ipucu').onclick = () => { $('mesaj').textContent = `Mastar “${kart().bicim[0][0][0]}” harfiyle başlıyor.`; };
+$('ipucu').onclick = () => {
+  const {f, yon} = kart();
+  $('mesaj').textContent = yon === 'de' ? `Türkçesi “${f.ana[0]}” harfiyle başlıyor.` : `Mastar “${f.bicim[0][0][0]}” harfiyle başlıyor.`;
+};
 $('goster').onclick = () => {
   hataVar = true;
-  kart().bicim.forEach((b, i) => {
+  const {f, yon} = kart();
+  f.bicim.forEach((b, i) => {
     const c = satir[i].querySelector('.cevap');
-    c.textContent = b[0]; c.hidden = false;
+    c.textContent = yon === 'de' && !i ? f.anlamlar.join(', ') : b[0]; c.hidden = false;
     if (!satir[i].classList.contains('dogru')) temizle(i);
   });
   document.activeElement.blur();

@@ -203,3 +203,150 @@ weichen|wich|ist gewichen|geri çekilmek, boyun eğmek
 werden|wurde|ist geworden|olmak (-e dönüşmek)
 ziehen|zog|ist gezogen|(başka yere) taşınmak
 `;
+
+// Kartta gösterilmeyen ama Türkçe cevap olarak doğru sayılan eş anlamlılar
+const ESANLAM = `
+anrufen|telefonla aramak, telefon açmak
+anziehen|giyinmek, üstünü giymek
+backen|pişirmek, kızartmak, fırınlamak
+befehlen|emir vermek
+beißen|sokmak
+bekommen|edinmek, elde etmek, teslim almak
+betrügen|kandırmak
+bewegen|yöneltmek, teşvik etmek
+biegen|kıvırmak, dönmek
+bieten|vermek, önermek
+binden|sarmak
+bitten|istemek
+blasen|esmek
+braten|tavada kızartmak, kavurmak
+brechen|kesmek, yarmak, bozmak
+brennen|yakmak, tutuşmak
+denken|sanmak, zannetmek
+dürfen|izni olmak, izin verilmek, yapabilmek, edebilmek, bir şey yapmaya izinli olmak
+einladen|davet etmek
+empfangen|almak, ağırlamak
+empfehlen|önermek
+empfinden|duyumsamak
+erlesen|seçmek
+erklimmen|çıkmak, tepeye ulaşmak
+essen|yemek
+fangen|tutmak
+fernsehen|televizyon izlemek, tv izlemek, tv seyretmek, televizyona bakmak
+flechten|örgü örmek
+fressen|yutmak, yemek yemek
+frieren|dondurmak
+gären|ekşitmek, fermente olmak
+geben|bahşetmek
+gefallen|hoşlanmak, hoşuna gitmek
+gelten|geçmek, geçerli sayılmak
+genießen|keyfini çıkarmak, zevk duymak, keyif almak, tadına varmak
+gleichen|aynı olmak
+graben|kazı yapmak
+greifen|ele geçirmek, uzanmak
+halten|elde tutmak, tutunmak
+hängen|asmak, sarkmak, asılmak
+heben|yukarı kaldırmak
+heißen|isimlendirilmek, adlandırılmak, isim vermek, isminde olmak, ismi olmak, anlamına gelmek
+kennen|tanıyor olmak
+klingen|çalmak, ses çıkarmak, tınlamak, çınlatmak
+können|edebilmek, bilmek, muktedir olmak
+laden|doldurmak, yükletmek
+wollen|arzu etmek
+zwingen|mecbur etmek, mecbur bırakmak, zorunda bırakmak
+aufstehen|uyanmak, yataktan kalkmak
+aussteigen|çıkmak, araçtan inmek
+bersten|yarılmak
+bleiben|durmak
+bleichen|beyazlamak, beyazlatmak, ağartmak, solmak
+dringen|girmek, sızmak
+einsteigen|girmek
+erschrecken|korkuya kapılmak
+fahren|sürmek, gitmek, araba sürmek, araba kullanmak, araç kullanmak
+fließen|dökülmek
+gedeihen|büyümek, serpilmek
+gelingen|başarıya ulaşmak, başarılmak
+genesen|sağlığına kavuşmak
+geschehen|gerçekleşmek, vuku bulmak
+kriechen|emeklemek
+tragen|götürmek, nakletmek, üzerinde taşımak
+treffen|rastlamak, karşılaşmak, isabet etmek
+treiben|işletmek, sürüklemek
+treten|ayak basmak, tekme atmak, adım atmak
+triefen|damlamak, akmak
+trügen|kandırmak
+tun|koymak
+verbieten|men etmek
+verbringen|zaman geçirmek
+verderben|çürümek, mahvetmek
+verdrießen|can sıkmak, canı sıkılmak, kızdırmak
+vergessen|aklından çıkmak
+vergleichen|mukayese etmek
+verlassen|ayrılmak, çıkmak
+vorschlagen|öneri sunmak, öneride bulunmak, teklif etmek
+verzeihen|bağışlamak
+wägen|dengelemek
+waschen|çamaşır yıkamak
+weben|örmek
+wenden|tersine çevirmek
+werben|reklamını yapmak, tanıtmak
+winden|sarmak
+schieben|sürmek
+schießen|silah atmak, şut çekmek, şut atmak
+schlagen|tokat atmak
+schleifen|parlatmak, zımparalamak, taşlamak
+schließen|kilitlemek, bitirmek
+schlingen|sarmak
+schmeißen|fırlatmak
+schnauben|solumak, burnunu çekmek
+schreien|çığlık atmak, haykırmak
+schweigen|sessiz kalmak, sessiz olmak
+sehen|bakmak, izlemek
+singen|söylemek
+sinnen|düşünmek, kafa yormak
+sollen|gerekli olmak, lazım olmak, -malı
+spinnen|bükmek, delirmek, iplik bükmek, kafayı yemek
+stechen|ısırmak, delmek, bıçaklamak, saplamak, iğnelemek
+stehen|durmak, dikilmek
+stehlen|araklamak, hırsızlık yapmak
+stinken|pis kokmak, kokmak, leş gibi kokmak
+stoßen|çarpmak, sarsmak
+streichen|silmek, okşamak, üstünü çizmek, badana yapmak
+streiten|atışmak, savaşmak, çekişmek, münakaşa etmek
+lassen|razı olmak
+leiden|üzülmek, çekmek
+leihen|ödünç almak, borç vermek
+liegen|durmak
+meiden|uzak durmak
+messen|ölçü almak
+mögen|beğenmek, hoşuna gitmek
+müssen|mecburiyetinde olmak, -malı, -meli, gerekmek
+nennen|adlandırmak, isim vermek, isim koymak
+raten|tavsiye etmek, bilmece çözmek
+reiben|ovuşturmak
+reißen|kesmek, yırtılmak
+rufen|bağırmak, aramak
+saufen|çok içmek, içki içmek, içmek
+schaffen|oluşturmak
+schallen|seslenmek, çınlamak, ses çıkarmak
+scheinen|belirmek, gibi görünmek
+schelten|paylamak
+scheren|makaslamak, tıraş etmek
+misslingen|başaramamak
+quellen|kaynamak, kabarmak
+reiten|at binmek, at sürmek
+rinnen|akmak, sızmak
+scheiden|ayrıştırmak, boşanmak
+schleichen|sinsi sinsi dolaşmak, sessizce yaklaşmak
+schreiten|yürümek, adımlamak
+schwinden|yok olmak, eksilmek
+schwingen|çalkalamak, salınmak, savurmak
+sinken|düşmek
+sprießen|yeşermek, tomurcuklanmak, çimlenmek
+springen|zıplamak
+steigen|tırmanmak
+sterben|vefat etmek
+wachsen|gelişmek
+weichen|çekilmek, yol vermek, teslim olmak
+werden|dönüşmek, haline gelmek
+`;
