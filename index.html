@@ -49,6 +49,7 @@ input::placeholder{color:#8a8a94;font-weight:400}
 .harf button{background:#fff;font-size:20px;min-height:44px}
 #mesaj{margin:0;min-height:24px;text-align:center;font-weight:600}
 .ana{background:#15151a;color:#fff;min-height:54px;font-size:18px;width:100%}
+.tekrar{background:#fff;min-height:54px;font-size:18px;width:100%}
 .alt{display:grid;grid-template-columns:1fr auto;gap:8px}
 .ipuclari{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}
 .ipuclari button{background:#fff;font-size:15px;padding:0 4px}
@@ -74,6 +75,7 @@ input::placeholder{color:#8a8a94;font-weight:400}
     <div class="harf" id="harfler"></div>
     <p id="mesaj" role="status"></p>
     <button class="ana" id="ana" type="submit">Kontrol et</button>
+    <button class="tekrar" id="tekrar" type="button" hidden>Tekrar dene</button>
     <div class="ipuclari" id="ipuclari">
       <button type="button" id="ipucuIlk">İpucu Mastar</button>
       <button type="button">İpucu 2. hal</button>
@@ -174,6 +176,7 @@ function ciz(odak) {
   kutu.forEach((k, i) => { k.value = ''; k.readOnly = false; temizle(i); satir[i].querySelector('.cevap').hidden = true; });
   $('mesaj').textContent = '';
   $('ana').textContent = 'Kontrol et';
+  $('tekrar').hidden = true;
   $('alt').hidden = $('ipuclari').hidden = $('harfler').hidden = false;
   if (odak) kutu[0].focus();
 }
@@ -257,7 +260,10 @@ $('goster').onclick = () => {
   });
   document.activeElement.blur();
   kapat('Bu kart birazdan yine gelecek.');
+  $('tekrar').hidden = false;
 };
+// Aynı kartı boş kutularla yeniden sorar; cevabına bakıldığı için kart sonra yine gelir
+$('tekrar').onclick = () => { ciz(true); hataVar = true; };
 $('gec').onclick = () => { sonraya(15); ciz(true); };
 $('bastan').onclick = () => { if (confirm('İlerlemen silinsin ve deste baştan karıştırılsın mı?')) { karistir(); ciz(); } };
 $('yeniden').onclick = () => { karistir(); ciz(); };
