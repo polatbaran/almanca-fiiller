@@ -28,6 +28,7 @@ header p{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:
 .on{min-height:116px;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;border-bottom:2px solid #e0322b}
 h1{margin:0;font-size:32px;line-height:1.1;font-weight:700;overflow-wrap:break-word;text-wrap:balance}
 #diger{margin:6px 0 0;color:#50505a}
+#ipucuYazi{margin:6px 0 0;color:#1c49c2;font-weight:700;font-size:19px}
 .satir{display:grid;grid-template-columns:92px 1fr 30px;align-items:center;padding:0 14px 0 18px;border-bottom:1px solid #a9c4ea}
 .satir:last-child{border:0}
 label{font-size:15px;color:#50505a}
@@ -62,7 +63,7 @@ input::placeholder{color:#8a8a94;font-weight:400}
   </header>
   <form id="oyun" autocomplete="off" style="display:contents">
     <div class="kart">
-      <div class="on"><h1 id="anlam"></h1><p id="diger"></p></div>
+      <div class="on"><h1 id="anlam"></h1><p id="diger"></p><p id="ipucuYazi" role="status" hidden></p></div>
       <div id="satirlar"></div>
     </div>
     <div class="harf" id="harfler"></div>
@@ -114,7 +115,7 @@ const turkceler = f => new Set([...f.anlamlar, ...(ES.get(f.bicim[0][0]) || '').
 const turkceUyar = (yazi, f) => { const t = turkceler(f); return [yazi, ...yazi.split(/[,;\/]/)].some(p => t.has(katla(p))); };
 
 const ANAHTAR = 'almanca-fiiller-2', ESKI = 'almanca-fiiller-1';
-let deste = [], hataVar = false, bitti = false, son = kutu[0];
+let ipucuHarf = 0, deste = [], hataVar = false, bitti = false, son = kutu[0];
 const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(deste)); } catch {} };
 function yukle() {
   try {
@@ -147,6 +148,7 @@ function ciz(odak) {
   $('bitti').hidden = !!deste.length;
   if (!deste.length) return;
   hataVar = bitti = false;
+  ipucuHarf = 0; $('ipucuYazi').hidden = true;
   const {f, yon} = kart(), de = yon === 'de', mastar = f.bicim[0][0];
   $('anlam').textContent = de ? mastar : f.anlamlar[0];
   $('anlam').lang = de ? 'de' : 'tr';
@@ -164,6 +166,7 @@ function ciz(odak) {
 }
 function kapat(mesaj) {
   bitti = true;
+  $('ipucuYazi').hidden = true;
   kutu.forEach(k => k.readOnly = true);
   $('mesaj').textContent = mesaj;
   $('ana').textContent = 'Sonraki kart';
@@ -212,16 +215,20 @@ kutu.forEach((k, i) => {
     if (e.key === 'Enter' && !e.isComposing && !bitti && i < 2) { e.preventDefault(); kutu[i + 1].focus(); }
   });
 });
-for (const t of ["pointerdown", "mousedown"]) $("harfler").addEventListener(t, e => e.preventDefault()); // klavye kapanmasın
+for (const t of ['pointerdown', 'mousedown']) for (const id of ['harfler', 'ipucu']) $(id).addEventListener(t, e => e.preventDefault()); // klavye kapanmasın
 $('harfler').addEventListener('click', e => {
   const h = e.target.closest('button'); if (!h) return;
   son.focus();
   son.setRangeText(h.textContent, son.selectionStart, son.selectionEnd, 'end');
   son.dispatchEvent(new Event('input'));
 });
+// Her basışta bir harf daha açılır, en fazla kelimenin yarısı; yazarken kaybolmaz
 $('ipucu').onclick = () => {
-  const {f, yon} = kart();
-  $('mesaj').textContent = yon === 'de' ? `Türkçesi “${f.ana[0]}” harfiyle başlıyor.` : `Mastar “${f.bicim[0][0][0]}” harfiyle başlıyor.`;
+  const {f, yon} = kart(), kelime = yon === 'de' ? f.ana : f.bicim[0][0], sinir = Math.ceil(kelime.length / 2);
+  if (ipucuHarf >= sinir) { $('mesaj').textContent = 'Bu kart için ipucu bu kadar.'; return; }
+  ipucuHarf++;
+  $('ipucuYazi').textContent = `İpucu: ${kelime.slice(0, ipucuHarf)}…`;
+  $('ipucuYazi').hidden = false;
 };
 $('goster').onclick = () => {
   hataVar = true;
